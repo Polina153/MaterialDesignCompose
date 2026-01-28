@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.MaterialDesignCompose" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#FBD656</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/img</item>
+
+        <item name="android:iconTintMode">src_in</item>
+    </style>
+</resources>
