@@ -1,5 +1,6 @@
 package com.example.materialdesigncompose
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -17,20 +18,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
@@ -70,105 +81,185 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialDesignComposeTheme {
-                SplashScreenContent()
+                MainScreen()
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SplashScreenContent() {
-    val context = LocalContext.current
-    var isSplashVisible by remember { mutableStateOf(true) }
+fun MainScreen() {
+    var showSplash by remember { mutableStateOf(true) }
     val coroutineScope = rememberCoroutineScope()
 
-    //Таймер на Coroutines
+    // ✅ Splash Screen логика (замена CountDownTimer)
     LaunchedEffect(Unit) {
-        // Имитация загрузки (замени на реальную)
-        delay(2000) // 2 секунды
-        isSplashVisible = false
+        delay(2000) // Имитация загрузки
+        showSplash = false
     }
 
-    //Анимация splash screen
-    AnimatedVisibility(
-        visible = isSplashVisible,
-        enter = fadeIn() + scaleIn(),
-        exit = fadeOut() + scaleOut()
-    ) {
-        SplashScreen(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding() // Edge-to-Edge padding
-        )
-    }
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Splash Screen
+        AnimatedVisibility(
+            visible = showSplash,
+            enter = fadeIn() + scaleIn(),
+            exit = fadeOut()
+        ) {
+            SplashScreen()
+        }
 
-    //Основной контент
-    AnimatedVisibility(
-        visible = !isSplashVisible,
-        enter = fadeIn(animationSpec = tween(800))
-    ) {
-        MainContent()
+        // Main Form
+        AnimatedVisibility(
+            visible = !showSplash,
+            enter = fadeIn(animationSpec = tween(600))
+        ) {
+            FormScreen()
+        }
     }
 }
 
 @Composable
-private fun SplashScreen(modifier: Modifier = Modifier) {
+private fun SplashScreen() {
     Box(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.primary) // color_red
-            .padding(32.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding(),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 painter = painterResource(id = R.drawable.img),
-                contentDescription = "Logo",
-                modifier = Modifier.size(120.dp),
-                tint = MaterialTheme.colorScheme.onPrimary
+                contentDescription = null,
+                modifier = Modifier.size(100.dp),
+                tint = MaterialTheme.colorScheme.primary
             )
-
             Spacer(modifier = Modifier.height(24.dp))
-
-            CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(48.dp)
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "Загрузка...",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
+            CircularProgressIndicator()
         }
     }
 }
 
+@SuppressLint("UnrememberedMutableState")
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MainContent() {
-    Scaffold(
+private fun FormScreen() {
+    val scrollState = rememberScrollState()
+    var firstName by remember { mutableStateOf(TextFieldValue("")) }
+    var secondName by remember { mutableStateOf(TextFieldValue("")) }
+    var password by remember { mutableStateOf(TextFieldValue("")) }
+    var feedback by remember { mutableStateOf(TextFieldValue("")) }
+
+    // Логика ошибки пароля (замена TextWatcher)
+    val passwordError by derivedStateOf {
+        if (password.text.length < 10) null else "Неверный пароль"
+    }
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding() // Только status bar
-            .navigationBarsPadding() // + navigation bar
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+            .verticalScroll(scrollState)
+            .systemBarsPadding()
+            .padding(16.dp)
+    ) {
+        // First Name
+        OutlinedTextField(
+            value = firstName,
+            onValueChange = { firstName = it },
+            label = { Text(stringResource(R.string.first_name_hint)) },
+            singleLine = true,
+            trailingIcon = {
+                if (firstName.text.isNotEmpty()) {
+                    IconButton(onClick = { firstName = TextFieldValue("") }) {
+                        Icon(painterResource(R.drawable.ic_clear), null)
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Second Name
+        OutlinedTextField(
+            value = secondName,
+            onValueChange = { secondName = it },
+            label = { Text(stringResource(R.string.second_name_hint)) },
+            singleLine = true,
+            trailingIcon = {
+                if (secondName.text.isNotEmpty()) {
+                    IconButton(onClick = { secondName = TextFieldValue("") }) {
+                        Icon(painterResource(R.drawable.ic_clear), null)
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Password (с ошибкой!)
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text(stringResource(R.string.password_hint)) },
+            visualTransformation = PasswordVisualTransformation(),
+            singleLine = true,
+            isError = passwordError != null,
+            supportingText = { passwordError?.let { Text(it) } },
+            leadingIcon = {
+                Icon(
+                    painterResource(id = R.drawable.password_icon),
+                    contentDescription = stringResource(R.string.password_icon_content_description)
+                )
+            },
+            trailingIcon = {
+                IconButton(onClick = { password = TextFieldValue("") }) {
+                    Icon(painterResource(R.drawable.ic_visibility), null)
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Feedback (с счётчиком!)
+        OutlinedTextField(
+            value = feedback,
+            onValueChange = { newValue ->
+                if (newValue.text.length <= 10) feedback = newValue
+            },
+            label = { Text(stringResource(R.string.give_us_your_thoughts_hint)) },
+            maxLines = 3,
+            supportingText = {
+                Text(
+                    text = "${feedback.text.length}/10",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
+            trailingIcon = {
+                if (feedback.text.isNotEmpty()) {
+                    IconButton(onClick = { feedback = TextFieldValue("") }) {
+                        Icon(painterResource(R.drawable.ic_clear), null)
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Sign In Button
+        Button(
+            onClick = {
+                // Логика входа
+                println("First: ${firstName.text}, Second: ${secondName.text}")
+            },
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = "Splash screen на Compose!",
-                style = MaterialTheme.typography.headlineLarge
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = { }) {
-                Text("Dynamic colors")
-            }
+            Text(stringResource(R.string.sign_in_button))
         }
+
+        Spacer(modifier = Modifier.height(32.dp))
     }
 }

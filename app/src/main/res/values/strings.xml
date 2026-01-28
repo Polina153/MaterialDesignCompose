@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">MaterialDesignCompose</string>
+    <string name="first_name_hint">Имя</string>
+    <string name="second_name_hint">Фамилия</string>
+    <string name="password_hint">Пароль</string>
+    <string name="password_icon_content_description">Показать пароль</string>
+    <string name="give_us_your_thoughts_hint">Поделитесь мыслями</string>
+    <string name="no_more_than_10_symbols_helper_text">Не более 10 символов</string>
+    <string name="sign_in_button">Войти</string>
+    <string name="incorrect_password_error">Неверный пароль</string>
 </resources>
