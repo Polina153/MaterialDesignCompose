@@ -8,4 +8,7 @@
     <string name="no_more_than_10_symbols_helper_text">Не более 10 символов</string>
     <string name="sign_in_button">Войти</string>
     <string name="incorrect_password_error">Неверный пароль</string>
+    <string name="show_password">Показать пароль</string>
+    <string name="hide_password">Скрыть пароль</string>
+    <string name="clear_field">Очистить поле</string>
 </resources>
